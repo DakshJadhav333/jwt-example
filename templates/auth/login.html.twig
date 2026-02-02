@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Login{% endblock %}
+
+{% block body %}
+<h2>Login</h2>
+
+<form id="loginForm" style="max-width: 360px;">
+    <div style="margin-bottom: 10px;">
+        <label>Email</label>
+        <input type="email" id="email" required style="width: 100%;">
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <label>Password</label>
+        <input type="password" id="password" required style="width: 100%;">
+    </div>
+
+    <button type="submit">Login</button>
+</form>
+
+<div style="margin-top: 12px;">
+    <button id="showTokenBtn" type="button">Show Token</button>
+    <button id="logoutBtn" type="button">Logout</button>
+</div>
+
+<pre id="result" style="margin-top: 15px; background: #111; color:#0f0; padding:10px; white-space: pre-wrap;"></pre>
+
+<script>
+  const result = document.getElementById('result');
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    result.textContent = "Logging in...";
+
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok && data.token) {
+        localStorage.setItem('jwt', data.token);
+        result.textContent =
+          "✅ Login success!\n\n" +
+          "Token saved in localStorage under key: jwt\n\n" +
+          data.token;
+      } else {
+        result.textContent =
+          "❌ Login failed\n\n" +
+          "Status: " + res.status + "\n" +
+          JSON.stringify(data, null, 2);
+      }
+    } catch (err) {
+      result.textContent = "❌ Error: " + err;
+    }
+  });
+
+  document.getElementById('showTokenBtn').addEventListener('click', () => {
+    const token = localStorage.getItem('jwt');
+    result.textContent = token
+      ? ("🔑 Current Token (localStorage jwt):\n\n" + token)
+      : "⚠️ No token found in localStorage.";
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('jwt');
+    result.textContent = "🧹 Token removed from localStorage (logged out on frontend).";
+  });
+</script>
+{% endblock %}

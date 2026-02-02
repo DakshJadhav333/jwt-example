@@ -8,4 +8,10 @@
 #   bin/console debug:router
 
 controllers:
-    resource: routing.controllers
+  resource: ../src/Controller/
+  type: attribute
+api_login:
+    path: /api/login
+    methods: [POST]
+# controllers:
+#     resource: routing.controllers

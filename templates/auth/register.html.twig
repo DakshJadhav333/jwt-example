@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Register{% endblock %}
+
+{% block body %}
+<h2>Register</h2>
+
+<form id="registerForm" style="max-width: 360px;">
+    <div style="margin-bottom: 10px;">
+        <label>Email</label>
+        <input type="email" id="email" required style="width: 100%;">
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <label>Password</label>
+        <input type="password" id="password" required style="width: 100%;">
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <label>Confirm Password</label>
+        <input type="password" id="confirmPassword" required style="width: 100%;">
+    </div>
+
+    <button type="submit">Create account</button>
+</form>
+
+<p style="margin-top: 10px;">
+    Already have an account? <a href="{{ path('login_page') }}">Login</a>
+</p>
+
+<pre id="result" style="margin-top: 15px; background: #111; color:#0f0; padding:10px; white-space: pre-wrap;"></pre>
+
+<script>
+  const result = document.getElementById('result');
+
+  document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (password !== confirmPassword) {
+      result.textContent = "❌ Password and Confirm Password do not match.";
+      return;
+    }
+
+    result.textContent = "Registering...";
+
+    try {
+      // ✅ Your backend endpoint is POST /register (as per your curl)
+      const res = await fetch('/api/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+    });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok) {
+        result.textContent = "✅ Registered successfully!\n\n" + JSON.stringify(data, null, 2) + "\n\nRedirecting to login...";
+        setTimeout(() => window.location.href = "{{ path('login_page') }}", 1200);
+      } else {
+        result.textContent = "❌ Registration failed\n\nStatus: " + res.status + "\n" + JSON.stringify(data, null, 2);
+      }
+    } catch (err) {
+      result.textContent = "❌ Network/Server error:\n" + err;
+    }
+  });
+</script>
+{% endblock %}
